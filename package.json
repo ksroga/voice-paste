@@ -5,6 +5,7 @@
   "main": "./out/main/index.js",
   "author": {
     "name": "Konrad Sroga",
+    "email": "konradsroga@gmail.com",
     "url": "https://github.com/ksroga"
   },
   "license": "MIT",

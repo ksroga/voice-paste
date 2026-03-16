@@ -196,6 +196,14 @@ onMounted(async () => {
 function onOnboardingComplete() {
   currentView.value = 'history'
 }
+
+function minimizeWindow() {
+  window.api.minimizeWindow()
+}
+
+function closeWindow() {
+  window.api.closeWindow()
+}
 </script>
 
 <template>
@@ -205,10 +213,10 @@ function onOnboardingComplete() {
       <div class="title-bar">
         <div class="title-bar-drag" />
         <div class="title-bar-buttons">
-          <button class="tb-btn tb-minimize" @click="window.api.minimizeWindow()">
+          <button class="tb-btn tb-minimize" @click="minimizeWindow()">
             <svg width="12" height="12" viewBox="0 0 12 12"><rect y="5" width="12" height="2" fill="currentColor" rx="1" /></svg>
           </button>
-          <button class="tb-btn tb-close" @click="window.api.closeWindow()">
+          <button class="tb-btn tb-close" @click="closeWindow()">
             <svg width="12" height="12" viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
           </button>
         </div>

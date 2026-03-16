@@ -1,9 +1,19 @@
 import { exec } from 'child_process'
 import { join } from 'path'
+import { app } from 'electron'
+
+function getSoundPath(soundName: string): string {
+  if (app.isPackaged) {
+    // In production, resources are in process.resourcesPath
+    return join(process.resourcesPath, `resources/sounds/${soundName}.mp3`)
+  }
+  // In dev, relative to out/main/
+  return join(__dirname, `../../resources/sounds/${soundName}.mp3`)
+}
 
 export function playSound(soundName: 'start' | 'stop'): void {
   if (soundName !== 'start' && soundName !== 'stop') return
-  const soundPath = join(__dirname, `../../resources/sounds/${soundName}.mp3`)
+  const soundPath = getSoundPath(soundName)
   const platform = process.platform
 
   try {
@@ -15,7 +25,6 @@ export function playSound(soundName: 'start' | 'stop'): void {
     } else if (platform === 'darwin') {
       exec(`afplay "${soundPath}"`, () => {})
     } else {
-      // Linux — try paplay (PulseAudio), fallback to aplay (ALSA)
       exec(`paplay "${soundPath}" 2>/dev/null || mpv --no-terminal "${soundPath}" 2>/dev/null || aplay "${soundPath}"`, () => {})
     }
   } catch {

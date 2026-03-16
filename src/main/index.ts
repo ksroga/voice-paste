@@ -1,6 +1,13 @@
 import { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, dialog, shell, safeStorage } from 'electron'
 import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
+
+function resourcePath(...segments: string[]): string {
+  if (app.isPackaged) {
+    return join(process.resourcesPath, 'resources', ...segments)
+  }
+  return join(__dirname, '../../resources', ...segments)
+}
 import { getConfig, saveConfig, getApiKey, saveApiKey, applyAutoStart } from './config'
 import { getEntries, getEntry, addEntry, deleteEntry, clearHistory, closeDb } from './db'
 import { transcribe, resetClient, validateApiKey } from './groq'
@@ -336,7 +343,7 @@ function updateTrayIcon(recording: boolean): void {
   if (!tray) return
   const iconName = recording ? 'tray-recording.png' : 'tray-idle.png'
   const icon = nativeImage.createFromPath(
-    join(__dirname, '../../resources', iconName)
+    resourcePath(iconName)
   )
   tray.setImage(icon)
   const lang = getTrayLang()
@@ -377,7 +384,7 @@ function buildTrayMenu(): Electron.Menu {
 
 function createTray(): void {
   const icon = nativeImage.createFromPath(
-    join(__dirname, '../../resources/tray-idle.png')
+    resourcePath('tray-idle.png')
   )
   tray = new Tray(icon)
 
@@ -403,7 +410,7 @@ function createWindow(): void {
     titleBarStyle: 'hidden',
     autoHideMenuBar: true,
     backgroundColor: '#0f0a1e',
-    icon: join(__dirname, '../../resources/icon.png'),
+    icon: resourcePath('icon.png'),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: true,
@@ -428,7 +435,7 @@ function createWindow(): void {
         responseHeaders: {
           ...details.responseHeaders,
           'Content-Security-Policy': [
-            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.groq.com; media-src 'self' blob:; img-src 'self' data:"
+            "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.groq.com; media-src 'self' blob:; img-src 'self' data:"
           ]
         }
       })
