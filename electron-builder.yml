@@ -32,11 +32,9 @@ mac:
         - arm64
   icon: resources/icon.icns
   category: public.app-category.productivity
-  hardenedRuntime: true
-  entitlements: build/entitlements.mac.plist
-  entitlementsInherit: build/entitlements.mac.plist
 
 linux:
+  icon: resources/icon.png
   target:
     - target: AppImage
       arch: x64

@@ -31,7 +31,8 @@ npm-debug.log*
 
 # Build artifacts
 release/
-build/
+build/*
+!build/entitlements.mac.plist
 
 # Other
 tmp/
