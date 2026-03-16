@@ -4,30 +4,36 @@ import { is } from '@electron-toolkit/utils'
 
 let overlayWindow: BrowserWindow | null = null
 
-function createOverlayWindow(): BrowserWindow {
-  const { width: screenWidth, height: screenHeight } = screen.getPrimaryDisplay().workAreaSize
+function getActiveDisplay() {
+  const cursorPoint = screen.getCursorScreenPoint()
+  return screen.getDisplayNearestPoint(cursorPoint)
+}
 
-  const winWidth = 260
-  const winHeight = 56
+function createOverlayWindow(display: Electron.Display): BrowserWindow {
+  const { x, y, width, height } = display.workArea
+
+  const winWidth = 200
+  const winHeight = 32
 
   const win = new BrowserWindow({
     width: winWidth,
     height: winHeight,
-    x: Math.round((screenWidth - winWidth) / 2),
-    y: screenHeight - winHeight - 40,
+    x: x + Math.round((width - winWidth) / 2),
+    y: y + height - winHeight - 20,
     frame: false,
-    transparent: true,
+    backgroundColor: '#0f0a1e',
+    hasShadow: false,
     alwaysOnTop: true,
     skipTaskbar: true,
     resizable: false,
     focusable: false,
     show: false,
     webPreferences: {
-      sandbox: false
+      sandbox: true,
+      backgroundThrottling: false
     }
   })
 
-  // Make click-through so it doesn't steal focus
   win.setIgnoreMouseEvents(true)
 
   if (is.dev) {
@@ -40,11 +46,25 @@ function createOverlayWindow(): BrowserWindow {
 }
 
 export function showOverlay(): void {
-  if (!overlayWindow || overlayWindow.isDestroyed()) {
-    overlayWindow = createOverlayWindow()
-  }
+  const display = getActiveDisplay()
 
+  if (overlayWindow && !overlayWindow.isDestroyed()) {
+    overlayWindow.destroy()
+  }
+  overlayWindow = createOverlayWindow(display)
   overlayWindow.show()
+}
+
+export function setOverlayMessage(message: string): void {
+  if (overlayWindow && !overlayWindow.isDestroyed()) {
+    overlayWindow.webContents.executeJavaScript(`showMessage(${JSON.stringify(message)})`).catch(() => {})
+  }
+}
+
+export function setOverlayTranscribing(): void {
+  if (overlayWindow && !overlayWindow.isDestroyed()) {
+    overlayWindow.webContents.executeJavaScript('switchToTranscribing()').catch(() => {})
+  }
 }
 
 export function hideOverlay(): void {

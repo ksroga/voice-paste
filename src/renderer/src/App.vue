@@ -30,6 +30,31 @@ let mediaRecorder: MediaRecorder | null = null
 let audioChunks: Blob[] = []
 let audioContext: AudioContext | null = null
 let currentStream: MediaStream | null = null
+let recordingStartTime = 0
+
+const MIN_RECORDING_MS = 500
+const MIN_AUDIO_RMS = 0.01 // minimum RMS threshold to consider as speech
+
+async function hasAudioContent(blob: Blob): Promise<boolean> {
+  try {
+    const buffer = await blob.arrayBuffer()
+    const ctx = new OfflineAudioContext(1, 44100, 44100)
+    const audioBuffer = await ctx.decodeAudioData(buffer)
+    const data = audioBuffer.getChannelData(0)
+
+    // Calculate RMS (root mean square) of the audio
+    let sum = 0
+    for (let i = 0; i < data.length; i++) {
+      sum += data[i] * data[i]
+    }
+    const rms = Math.sqrt(sum / data.length)
+    console.log(`Audio RMS: ${rms.toFixed(4)} (threshold: ${MIN_AUDIO_RMS})`)
+    return rms > MIN_AUDIO_RMS
+  } catch {
+    // If we can't decode, send it anyway
+    return true
+  }
+}
 
 function createAudioPipeline(stream: MediaStream): MediaStream {
   audioContext = new AudioContext()
@@ -85,6 +110,7 @@ onMounted(async () => {
 
   // Recording start: main process tells us to record
   window.api.onRecordingStart(async () => {
+    recordingStartTime = Date.now()
     try {
       const config = await window.api.getConfig()
       const constraints: MediaStreamConstraints = {
@@ -95,20 +121,38 @@ onMounted(async () => {
       const rawStream = await navigator.mediaDevices.getUserMedia(constraints)
       currentStream = rawStream
 
-      // Process audio through Web Audio API pipeline
-      const processedStream = createAudioPipeline(rawStream)
+      // Process audio through Web Audio API pipeline if enabled
+      const recordStream = config.audioProcessing !== false
+        ? createAudioPipeline(rawStream)
+        : rawStream
 
       audioChunks = []
-      mediaRecorder = new MediaRecorder(processedStream, { mimeType: 'audio/webm;codecs=opus' })
+      mediaRecorder = new MediaRecorder(recordStream, { mimeType: 'audio/webm;codecs=opus' })
 
       mediaRecorder.ondataavailable = (e) => {
         if (e.data.size > 0) audioChunks.push(e.data)
       }
 
       mediaRecorder.onstop = async () => {
+        const recordingDuration = Date.now() - recordingStartTime
         const blob = new Blob(audioChunks, { type: 'audio/webm' })
-        const buffer = await blob.arrayBuffer()
-        await window.api.sendAudioData(buffer)
+
+        // Check minimum duration
+        if (recordingDuration < MIN_RECORDING_MS) {
+          console.log(`Recording too short (${recordingDuration}ms < ${MIN_RECORDING_MS}ms), discarding`)
+          window.api.dismissOverlayWithMessage('Too short')
+        }
+        // Check if audio has actual speech content
+        else if (!(await hasAudioContent(blob))) {
+          console.log('Audio too quiet (silence detected), discarding')
+          window.api.dismissOverlayWithMessage('No voice detected')
+        }
+        // Valid recording — send to API
+        else {
+          const buffer = await blob.arrayBuffer()
+          await window.api.sendAudioData(buffer)
+        }
+
         // Clean up
         currentStream?.getTracks().forEach((t) => t.stop())
         currentStream = null
@@ -124,10 +168,27 @@ onMounted(async () => {
     }
   })
 
-  // Recording stop
+  // Recording stop — add small delay to avoid cutting off speech
   window.api.onRecordingStop(() => {
-    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-      mediaRecorder.stop()
+    setTimeout(() => {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop()
+      }
+    }, 300)
+  })
+
+  // Backup: detect keyup in renderer when window is focused
+  // (uiohook sometimes misses keyup when Electron window has focus)
+  let recorderActive = false
+  window.api.onRecordingStart(() => { recorderActive = true })
+  window.api.onRecordingStop(() => { recorderActive = false })
+
+  window.addEventListener('keyup', (e) => {
+    if (!recorderActive) return
+    // If any modifier that could be part of hotkey is released, force stop
+    if (e.key === 'Control' || e.key === 'Meta' || e.key === 'Alt' || e.key === 'Shift') {
+      window.api.forceStopRecording()
+      recorderActive = false
     }
   })
 })
@@ -140,6 +201,18 @@ function onOnboardingComplete() {
 <template>
   <NConfigProvider :theme="darkTheme" :locale="naiveLocale" :date-locale="naiveDateLocale">
     <NMessageProvider>
+      <!-- Custom title bar -->
+      <div class="title-bar">
+        <div class="title-bar-drag" />
+        <div class="title-bar-buttons">
+          <button class="tb-btn tb-minimize" @click="window.api.minimizeWindow()">
+            <svg width="12" height="12" viewBox="0 0 12 12"><rect y="5" width="12" height="2" fill="currentColor" rx="1" /></svg>
+          </button>
+          <button class="tb-btn tb-close" @click="window.api.closeWindow()">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+          </button>
+        </div>
+      </div>
       <div class="app-container">
         <OnboardingView
           v-if="currentView === 'onboarding'"
@@ -167,32 +240,147 @@ body {
   margin: 0;
   padding: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: #1e1e2e;
-  color: #cdd6f4;
+  background: #0f0a1e;
+  color: #e2e0eb;
   overflow-y: auto;
   user-select: none;
   -webkit-app-region: no-drag;
 }
 
+/* Custom title bar */
+.title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 32px;
+  background: #0f0a1e;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.title-bar-drag {
+  flex: 1;
+  height: 100%;
+  -webkit-app-region: drag;
+}
+
+.title-bar-buttons {
+  display: flex;
+  -webkit-app-region: no-drag;
+}
+
+.tb-btn {
+  width: 36px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: #6b6088;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.tb-btn:hover {
+  color: #e2e0eb;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.tb-close:hover {
+  background: #c53030;
+  color: white;
+}
+
 .app-container {
-  padding: 20px 24px;
-  max-width: 480px;
+  padding: 0;
+  max-width: 100%;
   margin: 0 auto;
-  min-height: 100vh;
+  min-height: calc(100vh - 32px);
 }
 
 /* Scrollbar styling */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 5px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #45475a;
+  background: #2d2345;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #585b70;
+  background: #3d3155;
+}
+
+/* Override naive-ui defaults for dark purple theme */
+.n-config-provider {
+  background: #0f0a1e !important;
+}
+
+/* Naive UI dropdown/popover/select menu overrides */
+.n-base-select-menu {
+  --n-color: #1a1028 !important;
+  --n-option-color-pending: #251a3a !important;
+  --n-option-color-active: #2d1f4e !important;
+  --n-option-text-color: #e2e0eb !important;
+  --n-option-text-color-active: #a78bfa !important;
+  --n-option-check-color: #7c3aed !important;
+  border: 1px solid rgba(124, 58, 237, 0.2) !important;
+  border-radius: 10px !important;
+}
+
+.n-base-select-menu .n-base-select-option {
+  color: #e2e0eb !important;
+}
+
+.n-base-select-menu .n-base-select-option--pending {
+  background: #251a3a !important;
+}
+
+.n-base-select-menu .n-base-select-option--selected {
+  color: #a78bfa !important;
+}
+
+/* Popconfirm / popover overrides */
+.n-popover {
+  --n-color: #1a1028 !important;
+  --n-text-color: #e2e0eb !important;
+  border: 1px solid rgba(124, 58, 237, 0.2) !important;
+}
+
+.n-popconfirm {
+  --n-color: #1a1028 !important;
+  --n-text-color: #e2e0eb !important;
+}
+
+/* Popconfirm & dialog buttons */
+.n-popconfirm .n-button--default-type {
+  --n-color: #251a3a !important;
+  --n-color-hover: #2d2345 !important;
+  --n-border: 1px solid rgba(124, 58, 237, 0.3) !important;
+  --n-border-hover: 1px solid rgba(124, 58, 237, 0.5) !important;
+  --n-text-color: #e2e0eb !important;
+  --n-text-color-hover: #ffffff !important;
+}
+
+.n-popconfirm .n-button--primary-type {
+  --n-color: #7c3aed !important;
+  --n-color-hover: #6d28d9 !important;
+  --n-border: 1px solid #7c3aed !important;
+  --n-border-hover: 1px solid #6d28d9 !important;
+  --n-text-color: #ffffff !important;
+  --n-text-color-hover: #ffffff !important;
+}
+
+/* Message/toast overrides */
+.n-message {
+  --n-color: #1a1028 !important;
+  --n-text-color: #e2e0eb !important;
+  --n-border: 1px solid rgba(124, 58, 237, 0.2) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
 }
 </style>

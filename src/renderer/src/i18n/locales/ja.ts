@@ -16,6 +16,15 @@ export default {
   transcriptionReady: '文字起こし完了、貼り付けました',
   errorPrefix: 'エラー：{message}',
 
+  // Main screen
+  appTitle: 'VoicePaste',
+  tapHotkeyToRecord: '{hotkey} を押して録音を開始',
+  whisperPowered: 'あなたの声を、瞬時にテキストへ。',
+  recentHistory: '最近の履歴',
+  clearAll: 'すべて消去',
+  recordingActive: '録音中... 離すと停止',
+  transcribingActive: '音声を文字起こし中...',
+
   // SettingsView
   settingsTitle: '設定',
   hotkeyLabel: 'ホットキー（長押しで録音）',
@@ -34,6 +43,35 @@ export default {
   defaultMicrophone: 'デフォルト',
   microphoneFallback: 'マイク {id}',
 
+  // Settings sections
+  sectionInterface: 'インターフェース',
+  sectionRecording: '録音',
+  sectionTranscription: '文字起こし',
+  sectionAccountApi: 'アカウント & API',
+  sectionSystem: 'システム',
+  sectionExperimental: '実験的',
+
+  // Settings labels (new)
+  appLanguageLabel: 'アプリの言語',
+  darkModeLabel: 'ダークモード',
+  darkModeDescription: 'インディゴアクセントテーマ',
+  activationHotkeyLabel: 'アクティベーションホットキー',
+  activationHotkeyDescription: 'グローバルキーボードトリガー',
+  microphoneInputLabel: 'マイク入力',
+  primaryLanguageSettingLabel: '主言語',
+  multiLanguageLabel: '多言語サポート',
+  multiLanguageDescription: '言語切り替え検出を有効にする',
+  apiKeyEncryptedHint: 'キーは暗号化されローカルに保存されます',
+  launchAtStartupLabel: '起動時に開始',
+  keepClipboardLabel: 'テキストをクリップボードに保持',
+  keepClipboardDescription: '貼り付け後に文字起こしテキストをクリップボードに残します。オフにすると、以前の内容が復元されます。',
+  exportImportLabel: '設定のバックアップ',
+  exportImportDescription: '設定をJSONとしてエクスポートまたはインポート。',
+  exportButton: 'エクスポート',
+  importButton: 'インポート',
+  versionLabel: 'VoicePaste v{version}',
+  openSourceNote: 'モダンウェブのためのオープンソース文字起こし。',
+
   // OnboardingView
   onboardingTitle: 'VoicePaste',
   onboardingSubtitle: 'アプリを設定して始めましょう。',
@@ -48,5 +86,11 @@ export default {
   pressKeyCombination: 'キーの組み合わせを押してください...（Esc = キャンセル）',
   experimentalTitle: '実験的機能',
   experimentalContextLabel: 'アクティブウィンドウのコンテキスト',
-  experimentalContextDescription: 'アクティブなウィンドウのタイトルとアプリ名を送信して、文字起こしの精度を向上させます（例：VS Codeでのコード用語）。'
+  experimentalContextDescription: 'アクティブウィンドウのタイトルを見ることで会話のコンテキストを理解し、精度を向上させます。',
+  sectionDangerZone: '危険ゾーン',
+  resetAppLabel: 'アプリをリセット',
+  resetAppDescription: 'すべてのローカルデータ（設定、履歴、APIキー）を削除し、アプリをゼロから再起動します。',
+  resetAppButton: 'リセット',
+  resetAppConfirm: 'すべてのデータが完全に削除され、アプリが再起動されます。よろしいですか？',
+  resetConfirmButton: 'はい、すべてリセット'
 }

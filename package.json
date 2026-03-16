@@ -1,11 +1,33 @@
 {
   "name": "voice-paste",
   "version": "0.1.0",
-  "description": "Push-to-talk speech-to-text with auto-paste — powered by Groq Whisper",
+  "description": "Push-to-talk speech-to-text with auto-paste. Hold a hotkey, speak, release — your words are transcribed and pasted instantly.",
   "main": "./out/main/index.js",
-  "author": "ksroga",
+  "author": {
+    "name": "Konrad Sroga",
+    "url": "https://github.com/ksroga"
+  },
   "license": "MIT",
-  "private": true,
+  "homepage": "https://github.com/ksroga/voice-paste",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ksroga/voice-paste.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ksroga/voice-paste/issues"
+  },
+  "keywords": [
+    "speech-to-text",
+    "voice",
+    "transcription",
+    "whisper",
+    "groq",
+    "push-to-talk",
+    "electron",
+    "dictation",
+    "voice-typing",
+    "clipboard"
+  ],
   "engines": {
     "node": ">=20"
   },
@@ -13,12 +35,15 @@
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "preview": "electron-vite preview",
-    "rebuild:electron": "electron-builder install-app-deps",
+    "rebuild:electron": "npx --yes @electron/rebuild@3.7.1 -v 35.7.5 -m .",
     "lint": "eslint src/",
     "typecheck": "vue-tsc --noEmit",
     "test:unit": "vitest run tests/unit/",
     "test:unit:watch": "vitest tests/unit/",
     "package": "electron-builder --win --x64",
+    "package:mac": "electron-builder --mac",
+    "package:linux": "electron-builder --linux",
+    "package:all": "electron-builder --win --x64 --mac --linux",
     "package:dir": "electron-builder --win --x64 --dir"
   },
   "dependencies": {
@@ -31,12 +56,11 @@
   },
   "devDependencies": {
     "@electron-toolkit/utils": "^4.0.0",
-    "@electron/rebuild": "^3.7.0",
     "@types/better-sqlite3": "^7.6.12",
     "@vitejs/plugin-vue": "^5.2.0",
     "@vue/test-utils": "^2.4.0",
-    "electron": "^33.3.0",
-    "electron-builder": "^25.1.0",
+    "electron": "^35.7.5",
+    "electron-builder": "^26.8.1",
     "electron-vite": "^5.0.0",
     "eslint": "^9.17.0",
     "eslint-plugin-vue": "^9.32.0",
@@ -45,7 +69,7 @@
     "typescript": "^5.7.0",
     "typescript-eslint": "^8.57.0",
     "vite": "^6.0.0",
-    "vitest": "^2.1.0",
+    "vitest": "^4.1.0",
     "vue": "^3.5.0",
     "vue-eslint-parser": "^10.4.0",
     "vue-tsc": "^2.2.0"

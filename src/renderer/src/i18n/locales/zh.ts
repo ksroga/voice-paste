@@ -16,6 +16,15 @@ export default {
   transcriptionReady: '转录完成并已粘贴',
   errorPrefix: '错误：{message}',
 
+  // Main screen
+  appTitle: 'VoicePaste',
+  tapHotkeyToRecord: '按 {hotkey} 开始录音',
+  whisperPowered: '你的声音，即刻转录。',
+  recentHistory: '最近历史',
+  clearAll: '全部清除',
+  recordingActive: '录音中... 松开停止',
+  transcribingActive: '正在转录语音...',
+
   // SettingsView
   settingsTitle: '设置',
   hotkeyLabel: '快捷键（按住录音）',
@@ -34,6 +43,35 @@ export default {
   defaultMicrophone: '默认',
   microphoneFallback: '麦克风 {id}',
 
+  // Settings sections
+  sectionInterface: '界面',
+  sectionRecording: '录音',
+  sectionTranscription: '转录',
+  sectionAccountApi: '账户与 API',
+  sectionSystem: '系统',
+  sectionExperimental: '实验性功能',
+
+  // Settings labels (new)
+  appLanguageLabel: '应用语言',
+  darkModeLabel: '深色模式',
+  darkModeDescription: '靛蓝色调主题',
+  activationHotkeyLabel: '激活快捷键',
+  activationHotkeyDescription: '全局键盘触发器',
+  microphoneInputLabel: '麦克风输入',
+  primaryLanguageSettingLabel: '主要语言',
+  multiLanguageLabel: '多语言支持',
+  multiLanguageDescription: '启用语言切换检测',
+  apiKeyEncryptedHint: '您的密钥已加密并存储在本地',
+  launchAtStartupLabel: '开机启动',
+  keepClipboardLabel: '保留文本在剪贴板',
+  keepClipboardDescription: '粘贴后将转录文本保留在剪贴板中。关闭时，剪贴板将恢复为之前的内容。',
+  exportImportLabel: '设置备份',
+  exportImportDescription: '以 JSON 格式导出或导入设置。',
+  exportButton: '导出',
+  importButton: '导入',
+  versionLabel: 'VoicePaste v{version}',
+  openSourceNote: '面向现代网络的开源转录工具。',
+
   // OnboardingView
   onboardingTitle: 'VoicePaste',
   onboardingSubtitle: '配置应用以开始使用。',
@@ -48,5 +86,11 @@ export default {
   pressKeyCombination: '按下组合键...（Esc = 取消）',
   experimentalTitle: '实验性功能',
   experimentalContextLabel: '活动窗口上下文',
-  experimentalContextDescription: '发送活动窗口的标题和应用名称，以提高转录准确性（例如在 VS Code 中的编程术语）。'
+  experimentalContextDescription: '允许应用查看活动窗口标题以理解对话上下文，从而提高准确性。',
+  sectionDangerZone: '危险区域',
+  resetAppLabel: '重置应用',
+  resetAppDescription: '删除所有本地数据（设置、历史记录、API密钥）并从头开始重新启动应用。',
+  resetAppButton: '重置',
+  resetAppConfirm: '这将永久删除所有数据并重新启动应用。确定吗？',
+  resetConfirmButton: '是的，重置所有内容'
 }

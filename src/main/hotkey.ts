@@ -4,6 +4,8 @@ export interface HotkeyManager extends EventEmitter {
   start(hotkeyString: string): void
   stop(): void
   restart(hotkeyString: string): void
+  pause(): void
+  resume(): void
 }
 
 // Map display names (from HotkeyRecorder) to uiohook keycodes
@@ -69,6 +71,8 @@ function parseHotkeyToKeycodes(hotkeyString: string): Set<number> {
 export function createHotkeyManager(): HotkeyManager {
   const emitter = new EventEmitter() as HotkeyManager
   let started = false
+  let paused = false
+  let lastHotkeyString = ''
   const keysDown = new Set<number>()
   let targetKeys = new Set<number>()
   let recording = false
@@ -90,7 +94,7 @@ export function createHotkeyManager(): HotkeyManager {
   }
 
   function startRecording() {
-    if (recording) return
+    if (recording || paused) return
     recording = true
     emitter.emit('recording-start')
     clearSafetyTimer()
@@ -111,6 +115,7 @@ export function createHotkeyManager(): HotkeyManager {
 
   emitter.start = (hotkeyString: string) => {
     if (started) return
+    lastHotkeyString = hotkeyString
 
     targetKeys = parseHotkeyToKeycodes(hotkeyString)
     if (targetKeys.size === 0) {
@@ -160,6 +165,21 @@ export function createHotkeyManager(): HotkeyManager {
       keysDown.clear()
       clearSafetyTimer()
     }
+  }
+
+  emitter.pause = () => {
+    if (recording) {
+      stopRecording()
+    }
+    paused = true
+    keysDown.clear()
+    console.log('Hotkey paused')
+  }
+
+  emitter.resume = () => {
+    paused = false
+    keysDown.clear()
+    console.log('Hotkey resumed')
   }
 
   emitter.restart = (hotkeyString: string) => {

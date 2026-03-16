@@ -16,6 +16,15 @@ export default {
   transcriptionReady: 'Transkription fertig und eingefügt',
   errorPrefix: 'Fehler: {message}',
 
+  // Main screen
+  appTitle: 'VoicePaste',
+  tapHotkeyToRecord: '{hotkey} drücken um Aufnahme zu starten',
+  whisperPowered: 'Deine Stimme, sofort transkribiert.',
+  recentHistory: 'LETZTE EINTRÄGE',
+  clearAll: 'Alle löschen',
+  recordingActive: 'Aufnahme... Loslassen zum Stoppen',
+  transcribingActive: 'Transkription läuft...',
+
   // SettingsView
   settingsTitle: 'Einstellungen',
   hotkeyLabel: 'Hotkey (gedrückt halten zum Aufnehmen)',
@@ -34,6 +43,35 @@ export default {
   defaultMicrophone: 'Standard',
   microphoneFallback: 'Mikrofon {id}',
 
+  // Settings sections
+  sectionInterface: 'OBERFLÄCHE',
+  sectionRecording: 'AUFNAHME',
+  sectionTranscription: 'TRANSKRIPTION',
+  sectionAccountApi: 'KONTO & API',
+  sectionSystem: 'SYSTEM',
+  sectionExperimental: 'EXPERIMENTELL',
+
+  // Settings labels (new)
+  appLanguageLabel: 'App-Sprache',
+  darkModeLabel: 'Dunkler Modus',
+  darkModeDescription: 'Indigo-Akzent-Thema',
+  activationHotkeyLabel: 'Aktivierungs-Hotkey',
+  activationHotkeyDescription: 'Globaler Tastaturauslöser',
+  microphoneInputLabel: 'Mikrofoneingang',
+  primaryLanguageSettingLabel: 'Hauptsprache',
+  multiLanguageLabel: 'Mehrsprachige Unterstützung',
+  multiLanguageDescription: 'Sprachwechsel-Erkennung aktivieren',
+  apiKeyEncryptedHint: 'Ihr Schlüssel ist verschlüsselt und lokal gespeichert',
+  launchAtStartupLabel: 'Beim Start starten',
+  keepClipboardLabel: 'Text in Zwischenablage behalten',
+  keepClipboardDescription: 'Transkribierten Text nach dem Einfügen in der Zwischenablage belassen. Bei Deaktivierung wird der vorherige Inhalt wiederhergestellt.',
+  exportImportLabel: 'Einstellungen sichern',
+  exportImportDescription: 'Einstellungen als JSON exportieren oder importieren.',
+  exportButton: 'Exportieren',
+  importButton: 'Importieren',
+  versionLabel: 'VoicePaste v{version}',
+  openSourceNote: 'Open-Source-Transkription für das moderne Web.',
+
   // OnboardingView
   onboardingTitle: 'VoicePaste',
   onboardingSubtitle: 'Konfigurieren Sie die App, um loszulegen.',
@@ -48,5 +86,11 @@ export default {
   pressKeyCombination: 'Tastenkombination drücken... (Esc = Abbrechen)',
   experimentalTitle: 'Experimentelle Funktionen',
   experimentalContextLabel: 'Kontext des aktiven Fensters',
-  experimentalContextDescription: 'Sendet den Titel und App-Namen des aktiven Fensters, um die Transkriptionsgenauigkeit zu verbessern (z.B. Programmierbegriffe in VS Code).'
+  experimentalContextDescription: 'Verbessern Sie die Genauigkeit, indem die App den Titel des aktiven Fensters sehen kann, um den Gesprächskontext zu verstehen.',
+  sectionDangerZone: 'GEFAHRENZONE',
+  resetAppLabel: 'App zurücksetzen',
+  resetAppDescription: 'Alle lokalen Daten (Einstellungen, Verlauf, API-Schlüssel) löschen und die App neu starten.',
+  resetAppButton: 'Zurücksetzen',
+  resetAppConfirm: 'Dies löscht dauerhaft alle Daten und startet die App neu. Sind Sie sicher?',
+  resetConfirmButton: 'Ja, alles zurücksetzen'
 }

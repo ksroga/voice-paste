@@ -11,6 +11,8 @@ export interface AppConfig {
   autoStart: boolean
   uiLanguage: string
   experimentalContext: boolean
+  keepClipboard: boolean
+  audioProcessing: boolean
 }
 
 interface StoredConfig extends AppConfig {
@@ -18,14 +20,16 @@ interface StoredConfig extends AppConfig {
 }
 
 const defaults: StoredConfig = {
-  hotkey: 'Ctrl+Meta',
+  hotkey: 'Ctrl+Win',
   microphoneId: 'default',
   languages: ['en'],
   primaryLanguage: 'en',
   onboardingDone: false,
   autoStart: true,
   uiLanguage: 'en',
-  experimentalContext: false
+  experimentalContext: false,
+  keepClipboard: false,
+  audioProcessing: true
 }
 
 function configPath(): string {
@@ -58,7 +62,9 @@ export function getConfig(): AppConfig {
     onboardingDone: store.onboardingDone,
     autoStart: store.autoStart,
     uiLanguage: store.uiLanguage,
-    experimentalContext: store.experimentalContext
+    experimentalContext: store.experimentalContext,
+    keepClipboard: store.keepClipboard,
+    audioProcessing: store.audioProcessing
   }
 }
 
@@ -71,6 +77,8 @@ export function saveConfig(config: Partial<AppConfig>): void {
   if (config.onboardingDone !== undefined) store.onboardingDone = config.onboardingDone
   if (config.uiLanguage !== undefined) store.uiLanguage = config.uiLanguage
   if (config.experimentalContext !== undefined) store.experimentalContext = config.experimentalContext
+  if (config.keepClipboard !== undefined) store.keepClipboard = config.keepClipboard
+  if (config.audioProcessing !== undefined) store.audioProcessing = config.audioProcessing
   if (config.autoStart !== undefined) {
     store.autoStart = config.autoStart
     app.setLoginItemSettings({ openAtLogin: config.autoStart })
@@ -104,6 +112,7 @@ export function saveApiKey(key: string): void {
     const encrypted = safeStorage.encryptString(key)
     store.encryptedApiKey = encrypted.toString('base64')
   } else {
+    console.warn('WARNING: safeStorage unavailable — API key stored as base64 (not encrypted). This is less secure.')
     store.encryptedApiKey = Buffer.from(key).toString('base64')
   }
   writeStore(store)

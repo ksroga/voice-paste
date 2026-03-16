@@ -2,121 +2,97 @@
 <html>
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:">
   <style>
     * { margin: 0; padding: 0; }
-    body {
-      background: transparent;
+    html, body {
+      background: #0f0a1e;
       overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+    .overlay {
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 100vh;
+      gap: 8px;
+      width: 100%;
+      height: 100%;
     }
-    .overlay {
-      background: rgba(30, 30, 46, 0.9);
-      border-radius: 24px;
-      padding: 10px 20px;
+    .indicator {
+      width: 14px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      border: 1px solid rgba(205, 214, 244, 0.15);
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+      justify-content: center;
+      flex-shrink: 0;
     }
     .dot {
-      width: 10px;
-      height: 10px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: #ef4444;
       animation: pulse 1s ease-in-out infinite;
+    }
+    .dot.transcribing {
+      background: #7c3aed;
+      animation: ring 1s ease-in-out infinite;
     }
     @keyframes pulse {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.3; }
     }
-    .bars {
-      display: flex;
-      align-items: center;
-      gap: 2px;
-      height: 28px;
+    @keyframes ring {
+      0% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.6); }
+      50% { box-shadow: 0 0 0 5px rgba(124, 58, 237, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0); }
     }
-    .bar {
-      width: 3px;
-      background: #cba6f7;
-      border-radius: 2px;
-      transition: height 0.05s ease;
-      min-height: 3px;
+    .spinner {
+      display: none;
+      width: 12px;
+      height: 12px;
+      border: 2px solid rgba(124, 58, 237, 0.3);
+      border-top: 2px solid #a78bfa;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
     .label {
-      color: #cdd6f4;
+      color: #a78bfa;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      font-size: 13px;
-      font-weight: 500;
+      font-size: 11px;
+      font-weight: 600;
       white-space: nowrap;
     }
   </style>
 </head>
 <body>
   <div class="overlay">
-    <div class="dot"></div>
-    <div class="bars" id="bars"></div>
-    <span class="label">Nagrywanie...</span>
+    <div class="indicator">
+      <div class="dot" id="dot"></div>
+      <div class="spinner" id="spinner"></div>
+    </div>
+    <span class="label" id="label">Recording...</span>
   </div>
 
   <script>
-    const NUM_BARS = 20;
-    const barsEl = document.getElementById('bars');
+    const spinnerEl = document.getElementById('spinner');
+    const dotEl = document.getElementById('dot');
+    const labelEl = document.getElementById('label');
 
-    // Create bars
-    const barElements = [];
-    for (let i = 0; i < NUM_BARS; i++) {
-      const bar = document.createElement('div');
-      bar.className = 'bar';
-      bar.style.height = '3px';
-      barsEl.appendChild(bar);
-      barElements.push(bar);
+    function switchToTranscribing() {
+      dotEl.style.display = 'none';
+      spinnerEl.style.display = 'block';
+      labelEl.textContent = 'Transcribing...';
     }
 
-    // Get microphone and visualize
-    async function startVisualization() {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const ctx = new AudioContext();
-        const source = ctx.createMediaStreamSource(stream);
-        const analyser = ctx.createAnalyser();
-        analyser.fftSize = 64;
-        source.connect(analyser);
-
-        const data = new Uint8Array(analyser.frequencyBinCount);
-
-        function draw() {
-          analyser.getByteFrequencyData(data);
-
-          for (let i = 0; i < NUM_BARS; i++) {
-            const idx = Math.floor(i * data.length / NUM_BARS);
-            const val = data[idx] / 255;
-            const height = Math.max(3, val * 28);
-            barElements[i].style.height = height + 'px';
-          }
-
-          requestAnimationFrame(draw);
-        }
-
-        draw();
-      } catch (err) {
-        console.error('Overlay mic error:', err);
-        // Fallback: animated random bars
-        function animateRandom() {
-          for (let i = 0; i < NUM_BARS; i++) {
-            const h = 3 + Math.random() * 20;
-            barElements[i].style.height = h + 'px';
-          }
-          setTimeout(animateRandom, 100);
-        }
-        animateRandom();
-      }
+    function showMessage(msg) {
+      dotEl.style.display = 'none';
+      spinnerEl.style.display = 'none';
+      labelEl.textContent = msg;
+      labelEl.style.color = '#6b6088';
     }
-
-    startVisualization();
   </script>
 </body>
 </html>

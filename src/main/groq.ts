@@ -28,11 +28,33 @@ export async function validateApiKey(apiKey: string): Promise<{ valid: boolean; 
   }
 }
 
+export interface TranscriptionMeta {
+  model: string
+  requestLanguage: string | null
+  detectedLanguage: string | null
+  prompt: string | null
+  audioDurationSec: number | null
+  audioSizeBytes: number
+  processingTimeMs: number
+  retried: boolean
+}
+
+export interface TranscriptionResult {
+  text: string
+  meta: TranscriptionMeta
+}
+
+interface WhisperResult {
+  text: string
+  detectedLanguage?: string
+  durationSec?: number
+}
+
 async function callWhisper(
   audioBuffer: Buffer,
   language?: string,
   prompt?: string
-): Promise<{ text: string; detectedLanguage?: string }> {
+): Promise<WhisperResult> {
   const groq = getClient()
 
   const file = new File([audioBuffer], 'recording.webm', {
@@ -47,10 +69,11 @@ async function callWhisper(
     ...(prompt ? { prompt } : {})
   })
 
-  const result = response as unknown as { text: string; language?: string }
+  const result = response as unknown as { text: string; language?: string; duration?: number }
   return {
     text: result.text,
-    detectedLanguage: result.language
+    detectedLanguage: result.language,
+    durationSec: result.duration
   }
 }
 
@@ -59,28 +82,66 @@ export async function transcribe(
   primaryLanguage: string,
   allLanguages: string[],
   contextHint?: string
-): Promise<string> {
-  // Context hint from active window (e.g. "code, function, variable, const...")
+): Promise<TranscriptionResult> {
   const prompt = contextHint || undefined
+  const startTime = Date.now()
+  const model = 'whisper-large-v3-turbo'
+  let retried = false
 
-  // Only one language selected → force it (most accurate for single-language speech)
+  // Only one language selected → force it
   if (allLanguages.length <= 1) {
     const result = await callWhisper(audioBuffer, primaryLanguage, prompt)
-    return result.text
+    return {
+      text: result.text,
+      meta: {
+        model,
+        requestLanguage: primaryLanguage,
+        detectedLanguage: result.detectedLanguage || null,
+        prompt: prompt || null,
+        audioDurationSec: result.durationSec || null,
+        audioSizeBytes: audioBuffer.length,
+        processingTimeMs: Date.now() - startTime,
+        retried: false
+      }
+    }
   }
 
-  // Multiple languages → auto-detect (best for mixed-language / code-switching)
+  // Multiple languages → auto-detect
   const result = await callWhisper(audioBuffer, undefined, prompt)
 
-  // If detected language is one the user actually speaks → accept
   if (!result.detectedLanguage || allLanguages.includes(result.detectedLanguage)) {
-    return result.text
+    return {
+      text: result.text,
+      meta: {
+        model,
+        requestLanguage: null,
+        detectedLanguage: result.detectedLanguage || null,
+        prompt: prompt || null,
+        audioDurationSec: result.durationSec || null,
+        audioSizeBytes: audioBuffer.length,
+        processingTimeMs: Date.now() - startTime,
+        retried: false
+      }
+    }
   }
 
-  // Detected a language the user doesn't speak → retry with forced primary language
+  // Retry with forced primary language
   console.log(
     `Auto-detect returned "${result.detectedLanguage}" (not in [${allLanguages}]), retrying with "${primaryLanguage}"`
   )
+  retried = true
   const retry = await callWhisper(audioBuffer, primaryLanguage, prompt)
-  return retry.text
+  return {
+    text: retry.text,
+    meta: {
+      model,
+      requestLanguage: primaryLanguage,
+      detectedLanguage: result.detectedLanguage || null,
+      prompt: prompt || null,
+      audioDurationSec: retry.durationSec || null,
+      audioSizeBytes: audioBuffer.length,
+      processingTimeMs: Date.now() - startTime,
+      retried
+    }
+  }
 }

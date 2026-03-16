@@ -16,6 +16,15 @@ export default {
   transcriptionReady: 'Transkrypcja gotowa i wklejona',
   errorPrefix: 'Błąd: {message}',
 
+  // Main screen
+  appTitle: 'VoicePaste',
+  tapHotkeyToRecord: 'Naciśnij {hotkey} aby rozpocząć nagrywanie',
+  whisperPowered: 'Twój głos, natychmiast zapisany.',
+  recentHistory: 'OSTATNIA HISTORIA',
+  clearAll: 'Wyczyść',
+  recordingActive: 'Nagrywanie... Puść aby zatrzymać',
+  transcribingActive: 'Transkrypcja mowy...',
+
   // SettingsView
   settingsTitle: 'Ustawienia',
   hotkeyLabel: 'Hotkey (przytrzymaj aby nagrywać)',
@@ -25,6 +34,7 @@ export default {
   primaryLanguageLabel: 'Język główny (transkrypcja)',
   primaryLanguagePlaceholder: 'Wybierz język główny...',
   groqApiKeyLabel: 'Groq API Key',
+  getApiKey: 'Pobierz klucz',
   autoStartLabel: 'Uruchamiaj przy starcie systemu',
   uiLanguageLabel: 'Język interfejsu',
   saved: 'Zapisano!',
@@ -34,6 +44,37 @@ export default {
   defaultMicrophone: 'Domyślny',
   microphoneFallback: 'Mikrofon {id}',
 
+  // Settings sections
+  sectionInterface: 'INTERFEJS',
+  sectionRecording: 'NAGRYWANIE',
+  sectionTranscription: 'TRANSKRYPCJA',
+  sectionAccountApi: 'KONTO I API',
+  sectionSystem: 'SYSTEM',
+  sectionExperimental: 'EKSPERYMENTALNE',
+
+  // Settings labels (new)
+  appLanguageLabel: 'Język aplikacji',
+  darkModeLabel: 'Tryb ciemny',
+  darkModeDescription: 'Motyw z akcentem indygo',
+  activationHotkeyLabel: 'Skrót aktywacji',
+  activationHotkeyDescription: 'Globalny skrót klawiszowy',
+  microphoneInputLabel: 'Wejście mikrofonu',
+  audioProcessingLabel: 'Przetwarzanie audio',
+  audioProcessingDescription: 'Podgłośnienie, kompresja dynamiki i filtrowanie szumów. Wyłącz przy problemach z wydajnością.',
+  primaryLanguageSettingLabel: 'Język główny',
+  multiLanguageLabel: 'Obsługa wielu języków',
+  multiLanguageDescription: 'Włącz wykrywanie przełączania języków',
+  apiKeyEncryptedHint: 'Klucz jest zaszyfrowany i przechowywany lokalnie',
+  launchAtStartupLabel: 'Uruchamiaj przy starcie',
+  keepClipboardLabel: 'Zachowaj tekst w schowku',
+  keepClipboardDescription: 'Pozostaw transkrybowany tekst w schowku po wklejeniu. Po wyłączeniu schowek wraca do poprzedniej zawartości.',
+  exportImportLabel: 'Kopia zapasowa ustawień',
+  exportImportDescription: 'Eksportuj lub importuj ustawienia jako JSON.',
+  exportButton: 'Eksportuj',
+  importButton: 'Importuj',
+  versionLabel: 'VoicePaste v{version}',
+  openSourceNote: 'Otwartoźródłowa transkrypcja dla nowoczesnego internetu.',
+
   // OnboardingView
   onboardingTitle: 'VoicePaste',
   onboardingSubtitle: 'Skonfiguruj aplikację, aby rozpocząć.',
@@ -42,11 +83,35 @@ export default {
   selectPrimaryLanguage: 'Wybierz język główny',
   configSaved: 'Konfiguracja zapisana!',
   saveAndStart: 'Zapisz i rozpocznij',
+  importExistingSettings: 'Importuj istniejące ustawienia',
+
+  // Detail dialog
+  detailTitle: 'Szczegóły transkrypcji',
+  detailText: 'TRANSKRYPCJA',
+  detailDate: 'DATA',
+  detailApiInfo: 'SZCZEGÓŁY API',
+  detailModel: 'Model',
+  detailRequestLang: 'Żądany język',
+  detailDetectedLang: 'Wykryty język',
+  detailAudioDuration: 'Czas trwania audio',
+  detailAudioSize: 'Rozmiar audio',
+  detailProcessingTime: 'Czas przetwarzania',
+  detailContextHint: 'Kontekst',
+  detailRetried: 'Ponowna próba języka',
+  detailYes: 'Tak',
+  detailCopy: 'Kopiuj tekst',
+  detailNoMeta: 'Brak metadanych API dla tego wpisu.',
 
   // HotkeyRecorder
   clickToSet: 'Kliknij aby ustawić',
   pressKeyCombination: 'Naciśnij kombinację klawiszy... (Esc = anuluj)',
   experimentalTitle: 'Funkcje eksperymentalne',
   experimentalContextLabel: 'Kontekst aktywnego okna',
-  experimentalContextDescription: 'Wysyła tytuł i nazwę aktywnej aplikacji, aby poprawić dokładność transkrypcji (np. terminy programistyczne w VS Code).'
+  experimentalContextDescription: 'Popraw dokładność, pozwalając aplikacji widzieć tytuł aktywnego okna w celu zrozumienia kontekstu rozmowy.',
+  sectionDangerZone: 'STREFA ZAGROŻENIA',
+  resetAppLabel: 'Resetuj aplikację',
+  resetAppDescription: 'Usuń wszystkie lokalne dane (ustawienia, historię, klucz API) i uruchom aplikację od zera.',
+  resetAppButton: 'Resetuj',
+  resetAppConfirm: 'To trwale usunie wszystkie dane i zrestartuje aplikację. Czy na pewno?',
+  resetConfirmButton: 'Tak, resetuj wszystko'
 }

@@ -12,6 +12,7 @@ asarUnpack:
   - "**/*.node"
 
 win:
+  icon: resources/icon.ico
   target:
     - target: nsis
       arch: x64
@@ -23,7 +24,27 @@ nsis:
   allowToChangeInstallationDirectory: true
   shortcutName: VoicePaste
 
+mac:
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+  icon: resources/icon.icns
+  category: public.app-category.productivity
+  hardenedRuntime: true
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+
+linux:
+  target:
+    - target: AppImage
+      arch: x64
+    - target: deb
+      arch: x64
+  category: Utility
+
 publish:
   provider: github
   owner: ksroga
-  repo: whisper
+  repo: voice-paste

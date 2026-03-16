@@ -16,6 +16,15 @@ export default {
   transcriptionReady: 'Transcrição pronta e colada',
   errorPrefix: 'Erro: {message}',
 
+  // Main screen
+  appTitle: 'VoicePaste',
+  tapHotkeyToRecord: 'Pressione {hotkey} para começar a gravar',
+  whisperPowered: 'Sua voz, transcrita instantaneamente.',
+  recentHistory: 'HISTÓRICO RECENTE',
+  clearAll: 'Limpar tudo',
+  recordingActive: 'Gravando... Solte para parar',
+  transcribingActive: 'Transcrevendo sua fala...',
+
   // SettingsView
   settingsTitle: 'Configurações',
   hotkeyLabel: 'Tecla de atalho (segure para gravar)',
@@ -34,6 +43,35 @@ export default {
   defaultMicrophone: 'Padrão',
   microphoneFallback: 'Microfone {id}',
 
+  // Settings sections
+  sectionInterface: 'INTERFACE',
+  sectionRecording: 'GRAVAÇÃO',
+  sectionTranscription: 'TRANSCRIÇÃO',
+  sectionAccountApi: 'CONTA & API',
+  sectionSystem: 'SISTEMA',
+  sectionExperimental: 'EXPERIMENTAL',
+
+  // Settings labels (new)
+  appLanguageLabel: 'Idioma do app',
+  darkModeLabel: 'Modo escuro',
+  darkModeDescription: 'Tema com acento índigo',
+  activationHotkeyLabel: 'Tecla de ativação',
+  activationHotkeyDescription: 'Gatilho global de teclado',
+  microphoneInputLabel: 'Entrada de microfone',
+  primaryLanguageSettingLabel: 'Idioma principal',
+  multiLanguageLabel: 'Suporte multilíngue',
+  multiLanguageDescription: 'Ativar detecção de troca de idioma',
+  apiKeyEncryptedHint: 'Sua chave é criptografada e armazenada localmente',
+  launchAtStartupLabel: 'Iniciar ao ligar',
+  keepClipboardLabel: 'Manter texto na área de transferência',
+  keepClipboardDescription: 'Deixar o texto transcrito na área de transferência após colar. Quando desativado, o conteúdo anterior é restaurado.',
+  exportImportLabel: 'Backup de configurações',
+  exportImportDescription: 'Exportar ou importar configurações como JSON.',
+  exportButton: 'Exportar',
+  importButton: 'Importar',
+  versionLabel: 'VoicePaste v{version}',
+  openSourceNote: 'Transcrição de código aberto para a web moderna.',
+
   // OnboardingView
   onboardingTitle: 'VoicePaste',
   onboardingSubtitle: 'Configure o aplicativo para começar.',
@@ -48,5 +86,11 @@ export default {
   pressKeyCombination: 'Pressione a combinação de teclas... (Esc = cancelar)',
   experimentalTitle: 'Recursos experimentais',
   experimentalContextLabel: 'Contexto da janela ativa',
-  experimentalContextDescription: 'Envia o título e nome do app da janela ativa para melhorar a precisão da transcrição (ex. termos de código no VS Code).'
+  experimentalContextDescription: 'Melhore a precisão permitindo que o app veja o título da janela ativa para entender o contexto da conversa.',
+  sectionDangerZone: 'ZONA DE PERIGO',
+  resetAppLabel: 'Redefinir aplicativo',
+  resetAppDescription: 'Excluir todos os dados locais (configurações, histórico, chave API) e reiniciar o app do zero.',
+  resetAppButton: 'Redefinir',
+  resetAppConfirm: 'Isso excluirá permanentemente todos os dados e reiniciará o app. Tem certeza?',
+  resetConfirmButton: 'Sim, redefinir tudo'
 }

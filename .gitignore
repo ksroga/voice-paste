@@ -32,6 +32,9 @@ npm-debug.log*
 # Build artifacts
 release/
 build/
+
+# Other
+tmp/
 dev-windows.cmd
 SPEC.md
 

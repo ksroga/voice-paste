@@ -10,6 +10,7 @@ export interface ElectronAPI {
 
   // History
   getHistory(limit?: number, offset?: number): Promise<import('../main/db').HistoryEntry[]>
+  getHistoryEntry(id: number): Promise<import('../main/db').HistoryEntry | null>
   deleteHistoryEntry(id: number): Promise<void>
   clearHistory(): Promise<void>
 
@@ -19,6 +20,7 @@ export interface ElectronAPI {
   // Recording events
   onRecordingStart(callback: () => void): void
   onRecordingStop(callback: () => void): void
+  onRecordingDiscarded(callback: () => void): void
   sendAudioData(buffer: ArrayBuffer): Promise<void>
 
   // Navigation (from tray menu)
@@ -27,6 +29,31 @@ export interface ElectronAPI {
   // Transcription results
   onTranscriptionResult(callback: (data: { text: string; id: number }) => void): void
   onTranscriptionError(callback: (data: { message: string }) => void): void
+
+  // Hotkey control
+  pauseHotkey(): Promise<void>
+  resumeHotkey(): Promise<void>
+
+  // Force stop recording (backup for when uiohook misses keyup)
+  forceStopRecording(): void
+
+  // Overlay control
+  dismissOverlay(): void
+  dismissOverlayWithMessage(message: string): void
+
+  // Window control
+  minimizeWindow(): void
+  closeWindow(): void
+
+  // Shell
+  openExternal(url: string): void
+
+  // App reset
+  resetApp(): Promise<void>
+
+  // Settings export/import
+  exportSettings(): Promise<boolean>
+  importSettings(): Promise<boolean>
 }
 
 // Strip Vue reactive proxies — contextBridge requires plain objects
@@ -42,6 +69,7 @@ const api: ElectronAPI = {
   validateApiKey: (key) => ipcRenderer.invoke('settings:validate-api-key', key),
 
   getHistory: (limit, offset) => ipcRenderer.invoke('history:get', limit, offset),
+  getHistoryEntry: (id) => ipcRenderer.invoke('history:get-entry', id),
   deleteHistoryEntry: (id) => ipcRenderer.invoke('history:delete', id),
   clearHistory: () => ipcRenderer.invoke('history:clear'),
 
@@ -49,6 +77,7 @@ const api: ElectronAPI = {
 
   onRecordingStart: (callback) => ipcRenderer.on('recording:start', callback),
   onRecordingStop: (callback) => ipcRenderer.on('recording:stop', callback),
+  onRecordingDiscarded: (callback) => ipcRenderer.on('recording:discarded', callback),
   sendAudioData: (buffer) => ipcRenderer.invoke('recording:data', buffer),
 
   onNavigate: (callback) => ipcRenderer.on('navigate', (_e, view) => callback(view)),
@@ -56,7 +85,25 @@ const api: ElectronAPI = {
   onTranscriptionResult: (callback) =>
     ipcRenderer.on('transcription:result', (_e, data) => callback(data)),
   onTranscriptionError: (callback) =>
-    ipcRenderer.on('transcription:error', (_e, data) => callback(data))
+    ipcRenderer.on('transcription:error', (_e, data) => callback(data)),
+
+  pauseHotkey: () => ipcRenderer.invoke('hotkey:pause'),
+  resumeHotkey: () => ipcRenderer.invoke('hotkey:resume'),
+
+  forceStopRecording: () => ipcRenderer.send('recording:force-stop'),
+
+  dismissOverlay: () => ipcRenderer.send('overlay:dismiss'),
+  dismissOverlayWithMessage: (msg) => ipcRenderer.send('overlay:dismiss-with-message', msg),
+
+  minimizeWindow: () => ipcRenderer.send('window:minimize'),
+  closeWindow: () => ipcRenderer.send('window:close'),
+
+  openExternal: (url) => ipcRenderer.send('shell:open-external', url),
+
+  resetApp: () => ipcRenderer.invoke('app:reset'),
+
+  exportSettings: () => ipcRenderer.invoke('settings:export'),
+  importSettings: () => ipcRenderer.invoke('settings:import')
 }
 
 contextBridge.exposeInMainWorld('api', api)
