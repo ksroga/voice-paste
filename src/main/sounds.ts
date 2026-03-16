@@ -4,10 +4,9 @@ import { app } from 'electron'
 
 function getSoundPath(soundName: string): string {
   if (app.isPackaged) {
-    // In production, resources are in process.resourcesPath
-    return join(process.resourcesPath, `resources/sounds/${soundName}.mp3`)
+    // Sounds are asarUnpack'd — accessible on real filesystem
+    return join(__dirname.replace('app.asar', 'app.asar.unpacked'), `../../resources/sounds/${soundName}.mp3`)
   }
-  // In dev, relative to out/main/
   return join(__dirname, `../../resources/sounds/${soundName}.mp3`)
 }
 

@@ -2,9 +2,16 @@ import { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, dialog, shell, sa
 import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 
+// For Electron APIs (nativeImage, loadFile) — asar paths work fine
 function resourcePath(...segments: string[]): string {
+  return join(__dirname, '../../resources', ...segments)
+}
+
+// For external processes (PowerShell, afplay) — need real filesystem path
+function resourcePathUnpacked(...segments: string[]): string {
   if (app.isPackaged) {
-    return join(process.resourcesPath, 'resources', ...segments)
+    // asarUnpack puts files in app.asar.unpacked/
+    return join(__dirname.replace('app.asar', 'app.asar.unpacked'), '../../resources', ...segments)
   }
   return join(__dirname, '../../resources', ...segments)
 }
