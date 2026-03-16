@@ -1,0 +1,29 @@
+appId: com.voicepaste.app
+productName: VoicePaste
+directories:
+  buildResources: resources
+  output: dist
+
+files:
+  - out/**/*
+  - resources/**/*
+
+asarUnpack:
+  - "**/*.node"
+
+win:
+  target:
+    - target: nsis
+      arch: x64
+    - target: portable
+      arch: x64
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  shortcutName: VoicePaste
+
+publish:
+  provider: github
+  owner: ksroga
+  repo: whisper
